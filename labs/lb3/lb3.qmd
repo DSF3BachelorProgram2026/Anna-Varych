@@ -16,9 +16,8 @@ library(tidyverse)
 library(skimr)
 library(janitor)
 
-data <- read.csv(
-  "D:/krnu/anna-varych/lab1_IAD/lab2_IAD/data/processed/penguins_integrated.csv"
-)
+data <- read.csv("../lab2_IAD/data/processed/penguins_integrated.csv")
+
 
 data <- clean_names(data)
 
