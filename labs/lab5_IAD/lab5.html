@@ -96,6 +96,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#підготовка-середовища-та-даних" id="toc-підготовка-середовища-та-даних" class="nav-link active" data-scroll-target="#підготовка-середовища-та-даних">ПІДГОТОВКА СЕРЕДОВИЩА ТА ДАНИХ</a></li>
   <li><a href="#вибір-ознак-та-масштабування" id="toc-вибір-ознак-та-масштабування" class="nav-link" data-scroll-target="#вибір-ознак-та-масштабування">ВИБІР ОЗНАК ТА МАСШТАБУВАННЯ</a></li>
   <li><a href="#кластеризація-методом-k-means" id="toc-кластеризація-методом-k-means" class="nav-link" data-scroll-target="#кластеризація-методом-k-means">КЛАСТЕРИЗАЦІЯ МЕТОДОМ K-MEANS</a></li>
+  <li><a href="#визначення-оптимальної-кількості-кластерів" id="toc-визначення-оптимальної-кількості-кластерів" class="nav-link" data-scroll-target="#визначення-оптимальної-кількості-кластерів">ВИЗНАЧЕННЯ ОПТИМАЛЬНОЇ КІЛЬКОСТІ КЛАСТЕРІВ</a></li>
+  <li><a href="#оцінювання-якості-кластеризації" id="toc-оцінювання-якості-кластеризації" class="nav-link" data-scroll-target="#оцінювання-якості-кластеризації">ОЦІНЮВАННЯ ЯКОСТІ КЛАСТЕРИЗАЦІЇ</a></li>
+  <li><a href="#виявлення-аномалій" id="toc-виявлення-аномалій" class="nav-link" data-scroll-target="#виявлення-аномалій">ВИЯВЛЕННЯ АНОМАЛІЙ</a></li>
+  <li><a href="#візуалізація-результатів-кластеризації" id="toc-візуалізація-результатів-кластеризації" class="nav-link" data-scroll-target="#візуалізація-результатів-кластеризації">ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТІВ КЛАСТЕРИЗАЦІЇ</a></li>
+  <li><a href="#аналіз-результатів" id="toc-аналіз-результатів" class="nav-link" data-scroll-target="#аналіз-результатів">АНАЛІЗ РЕЗУЛЬТАТІВ</a></li>
+  <li><a href="#висновки" id="toc-висновки" class="nav-link" data-scroll-target="#висновки">ВИСНОВКИ</a></li>
   </ul>
 </nav>
 </div>
@@ -120,7 +126,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">14 листопада 2026 р.</p>
+      <p class="date">2 грудня 2026 р.</p>
     </div>
   </div>
   
@@ -279,6 +285,147 @@ Colorado       -0.382  0.729     -0.771    0.880 -0.157   1.336  1.184  0.387</c
 </div>
 </div>
 </div>
+</section>
+<section id="визначення-оптимальної-кількості-кластерів" class="level2">
+<h2 class="anchored" data-anchor-id="визначення-оптимальної-кількості-кластерів">ВИЗНАЧЕННЯ ОПТИМАЛЬНОЇ КІЛЬКОСТІ КЛАСТЕРІВ</h2>
+<p>Для визначення оптимальної кількості кластерів використаємо метод «ліктя». Він дає змогу оцінити, як змінюється внутрішньокластерна сума квадратів зі збільшенням кількості кластерів.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Перевірка кількості кластерів від 1 до 10</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>wss <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="cf">function</span>(k) {</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kmeans</span>(Z, <span class="at">centers =</span> k, <span class="at">nstart =</span> <span class="dv">30</span>)<span class="sc">$</span>tot.withinss</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Побудова графіка методу "ліктя"</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, wss,</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"b"</span>,</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">pch =</span> <span class="dv">19</span>,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">frame =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">"Кількість кластерів"</span>,</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylab =</span> <span class="st">"Внутрішньокластерна сума квадратів"</span>,</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">"Метод ліктя для вибору кількості кластерів"</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lab5_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="оцінювання-якості-кластеризації" class="level2">
+<h2 class="anchored" data-anchor-id="оцінювання-якості-кластеризації">ОЦІНЮВАННЯ ЯКОСТІ КЛАСТЕРИЗАЦІЇ</h2>
+<p>Для оцінювання якості кластеризації використаємо силуетний аналіз. Він дає змогу визначити, наскільки добре кожен штат належить до свого кластера та наскільки відрізняється від інших кластерів.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Розрахунок матриці відстаней</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>dist_matrix <span class="ot">&lt;-</span> <span class="fu">dist</span>(Z)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Силуетний аналіз для трьох кластерів</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>sil <span class="ot">&lt;-</span> <span class="fu">silhouette</span>(km3<span class="sc">$</span>cluster, dist_matrix)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Середня ширина силуету</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(sil[, <span class="dv">3</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3170473</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Візуалізація силуетів</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  sil,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">"Силуетний аналіз кластеризації штатів США"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">col =</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">4</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">border =</span> <span class="cn">NA</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lab5_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="виявлення-аномалій" class="level2">
+<h2 class="anchored" data-anchor-id="виявлення-аномалій">ВИЯВЛЕННЯ АНОМАЛІЙ</h2>
+<p>Для виявлення аномальних об’єктів використаємо відстань від кожного штату до центру його кластера. Штати з найбільшими відстанями можуть мати незвичайні характеристики порівняно з іншими штатами своєї групи.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Відстань кожного штату до центру свого кластера</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>cluster_distances <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(Z), <span class="cf">function</span>(i) {</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  center <span class="ot">&lt;-</span> km3<span class="sc">$</span>centers[km3<span class="sc">$</span>cluster[i], ]</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">sum</span>((Z[i, ] <span class="sc">-</span> center)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Додавання відстаней до таблиці</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>cluster_data<span class="sc">$</span>Distance <span class="ot">&lt;-</span> cluster_distances</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Визначення порогу аномальності</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>threshold <span class="ot">&lt;-</span> <span class="fu">quantile</span>(cluster_distances, <span class="fl">0.95</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Відбір аномальних штатів</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>anomalies <span class="ot">&lt;-</span> cluster_data <span class="sc">|&gt;</span></span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Distance <span class="sc">&gt;</span> threshold) <span class="sc">|&gt;</span></span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(State, Cluster, Distance)</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Виведення аномальних штатів</span></span>
+<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>anomalies</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["State"],"name":[1],"type":["chr"],"align":["left"]},{"label":["Cluster"],"name":[2],"type":["fct"],"align":["left"]},{"label":["Distance"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"Alaska","2":"3","3":"6.497203","_rn_":"Alaska","_row":"Alaska"},{"1":"California","2":"3","3":"3.549867","_rn_":"California","_row":"California"},{"1":"Hawaii","2":"2","3":"3.550714","_rn_":"Hawaii","_row":"Hawaii"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+</section>
+<section id="візуалізація-результатів-кластеризації" class="level2">
+<h2 class="anchored" data-anchor-id="візуалізація-результатів-кластеризації">ВІЗУАЛІЗАЦІЯ РЕЗУЛЬТАТІВ КЛАСТЕРИЗАЦІЇ</h2>
+<p>Для наочного представлення результатів використаємо метод головних компонент (PCA). Він дає змогу відобразити багатовимірні дані на площині та побачити розподіл штатів за кластерами.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Метод головних компонент</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pca <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(Z)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Створення таблиці для візуалізації</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>pca_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">State =</span> data<span class="sc">$</span>State,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">PC1 =</span> pca<span class="sc">$</span>x[, <span class="dv">1</span>],</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">PC2 =</span> pca<span class="sc">$</span>x[, <span class="dv">2</span>],</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cluster =</span> <span class="fu">factor</span>(km3<span class="sc">$</span>cluster)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Графік кластерів</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_data, <span class="fu">aes</span>(<span class="at">x =</span> PC1, <span class="at">y =</span> PC2, <span class="at">color =</span> Cluster)) <span class="sc">+</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> State), <span class="at">size =</span> <span class="fl">2.5</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Кластеризація штатів США методом PCA"</span>,</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Перша головна компонента"</span>,</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Друга головна компонента"</span>,</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Кластер"</span></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lab5_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="аналіз-результатів" class="level2">
+<h2 class="anchored" data-anchor-id="аналіз-результатів">АНАЛІЗ РЕЗУЛЬТАТІВ</h2>
+<p>У результаті кластерного аналізу штати США було розподілено на три групи за вісьмома соціально-економічними показниками.</p>
+<p>Метод k-середніх дозволив сформувати кластери зі схожими характеристиками. Метод «ліктя» використано для оцінювання оптимальної кількості кластерів, а силуетний аналіз — для перевірки якості отриманого поділу.</p>
+<p>За допомогою відстані до центрів кластерів було визначено штати, характеристики яких найбільше відрізняються від інших об’єктів відповідних груп. Метод головних компонент дозволив наочно представити результати кластеризації.</p>
+</section>
+<section id="висновки" class="level2">
+<h2 class="anchored" data-anchor-id="висновки">ВИСНОВКИ</h2>
+<p>Під час лабораторної роботи було виконано кластерний аналіз штатів США на основі набору даних <code>state.x77</code>.</p>
+<p>Було проведено підготовку та стандартизацію даних, виконано кластеризацію методом k-середніх, досліджено оптимальну кількість кластерів за допомогою методу «ліктя» та оцінено якість кластеризації силуетним аналізом.</p>
+<p>Також було виявлено потенційні аномальні об’єкти та побудовано графік розподілу штатів за кластерами методом головних компонент.</p>
+<p>Отримані результати демонструють можливості кластерного аналізу для дослідження соціально-економічних відмінностей між штатами США.</p>
 </section>
 
 </main>
