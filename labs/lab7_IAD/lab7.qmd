@@ -54,13 +54,23 @@ set.seed(12345)
 
 ```
 
-```{data_split <- initial_split(iris_data, prop = 0.8, strata = Species)}
+```{r}
+set.seed(12345)
+
+data_split <- initial_split(
+  iris_data,
+  prop = 0.8,
+  strata = Species
+)
 
 train_data <- training(data_split)
 test_data <- testing(data_split)
 
-set.seed(12345)
-folds <- vfold_cv(train_data, v = 5, strata = Species)
+folds <- vfold_cv(
+  train_data,
+  v = 5,
+  strata = Species
+)
 
 nrow(train_data)
 nrow(test_data)
